@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GCSE Chemistry: Chemical Analysis Flashcards</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+
+        .perspective {
+            perspective: 1000px;
+        }
+
+        .card-inner {
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+            cursor: pointer;
+        }
+
+        .card-inner.is-flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            text-align: center;
+            border-radius: 1rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-back {
+            transform: rotateY(180deg);
+            background-color: #eff6ff;
+        }
+
+        .progress-bar {
+            transition: width 0.3s ease-in-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center p-4 md:p-8">
+
+    <div class="max-w-4xl w-full">
+        <!-- Header -->
+        <header class="text-center mb-8">
+            <h1 class="text-3xl md:text-4xl font-bold text-blue-900 mb-2">Chemical Analysis</h1>
+            <p class="text-slate-600">GCSE Chemistry Unit 8 Interactive Revision</p>
+        </header>
+
+        <!-- Topic Selection -->
+        <div class="flex flex-wrap justify-center gap-2 mb-8" id="topic-filters">
+            <button onclick="filterCards('all')" class="filter-btn px-4 py-2 rounded-full bg-blue-600 text-white font-medium shadow-sm hover:bg-blue-700 transition">All Topics</button>
+            <button onclick="filterCards('pure')" class="filter-btn px-4 py-2 rounded-full bg-white text-slate-700 font-medium shadow-sm hover:bg-blue-50 transition border border-slate-200">Pure Substances</button>
+            <button onclick="filterCards('chromatography')" class="filter-btn px-4 py-2 rounded-full bg-white text-slate-700 font-medium shadow-sm hover:bg-blue-50 transition border border-slate-200">Chromatography</button>
+            <button onclick="filterCards('gas')" class="filter-btn px-4 py-2 rounded-full bg-white text-slate-700 font-medium shadow-sm hover:bg-blue-50 transition border border-slate-200">Gas Tests</button>
+            <button onclick="filterCards('ions')" class="filter-btn px-4 py-2 rounded-full bg-white text-slate-700 font-medium shadow-sm hover:bg-blue-50 transition border border-slate-200">Ion Testing</button>
+        </div>
+
+        <!-- Progress Container -->
+        <div class="bg-white p-6 rounded-2xl shadow-sm mb-6">
+            <div class="flex justify-between items-center mb-2">
+                <span id="card-counter" class="text-sm font-semibold text-slate-500">Card 1 of 10</span>
+                <span id="progress-percent" class="text-sm font-semibold text-blue-600">10%</span>
+            </div>
+            <div class="w-full bg-slate-100 rounded-full h-2.5">
+                <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full progress-bar" style="width: 10%"></div>
+            </div>
+        </div>
+
+        <!-- Flashcard Area -->
+        <div class="perspective w-full h-80 md:h-96 mb-8">
+            <div id="card-inner" class="card-inner w-full h-full relative" onclick="this.classList.toggle('is-flipped')">
+                <!-- Front -->
+                <div class="card-front bg-white border-2 border-blue-100">
+                    <div>
+                        <span id="topic-label" class="text-xs font-bold uppercase tracking-widest text-blue-500 mb-4 block">Topic</span>
+                        <h2 id="card-term" class="text-2xl md:text-4xl font-bold text-slate-800 leading-tight">Term Loading...</h2>
+                        <p class="text-slate-400 mt-6 text-sm">Click to flip</p>
+                    </div>
+                </div>
+                <!-- Back -->
+                <div class="card-back border-2 border-blue-200">
+                    <div>
+                        <p id="card-definition" class="text-lg md:text-xl text-slate-700 leading-relaxed font-medium">Definition Loading...</p>
+                        <p class="text-blue-400 mt-6 text-sm">Click to flip back</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="flex justify-between items-center gap-4">
+            <button onclick="prevCard()" class="flex-1 py-4 bg-white border border-slate-200 rounded-xl font-bold text-slate-700 hover:bg-slate-50 transition shadow-sm active:scale-95">
+                ← Previous
+            </button>
+            <button onclick="shuffleCards()" class="p-4 bg-white border border-slate-200 rounded-xl text-slate-700 hover:bg-slate-50 transition shadow-sm" title="Shuffle">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+            </button>
+            <button onclick="nextCard()" class="flex-2 py-4 px-8 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-700 transition shadow-md active:scale-95">
+                Next Card →
+            </button>
+        </div>
+
+        <!-- Shortcuts Hint -->
+        <p class="text-center text-slate-400 text-xs mt-8">
+            Tip: Use Space to flip, Arrow keys to navigate
+        </p>
+    </div>
+
+    <script>
+        const flashcards = [
+            { term: "Pure Substance", definition: "In chemistry, a single element or compound, not mixed with any other substance.", topic: "pure", category: "Pure Substances" },
+            { term: "Formulation", definition: "A complex mixture that has been designed as a useful product, where each ingredient is present in a measured quantity.", topic: "pure", category: "Pure Substances" },
+            { term: "Chromatography", definition: "A technique used to separate mixtures of soluble substances, such as inks or food colourings.", topic: "chromatography", category: "Chromatography" },
+            { term: "Stationary Phase", definition: "The phase in chromatography that does not move, such as the chromatography paper.", topic: "chromatography", category: "Chromatography" },
+            { term: "Mobile Phase", definition: "The phase in chromatography that moves, carrying the soluble components with it (the solvent).", topic: "chromatography", category: "Chromatography" },
+            { term: "Rf Value", definition: "The ratio of the distance moved by a substance to the distance moved by the solvent front.", topic: "chromatography", category: "Chromatography" },
+            { term: "Hydrogen Test", definition: "Hold a burning splint near the mouth of the tube; it burns with a 'squeaky pop' sound.", topic: "gas", category: "Gas Tests" },
+            { term: "Oxygen Test", definition: "Insert a glowing splint into the tube; the splint relights.", topic: "gas", category: "Gas Tests" },
+            { term: "Carbon Dioxide Test", definition: "Bubble the gas through limewater (calcium hydroxide solution); the limewater turns milky/cloudy.", topic: "gas", category: "Gas Tests" },
+            { term: "Chlorine Test", definition: "Hold damp litmus paper in the gas; the paper is bleached and turns white.", topic: "gas", category: "Gas Tests" },
+            { term: "Flame Test: Lithium", definition: "Produces a crimson red flame.", topic: "ions", category: "Ion Testing" },
+            { term: "Flame Test: Sodium", definition: "Produces a yellow flame.", topic: "ions", category: "Ion Testing" },
+            { term: "Flame Test: Potassium", definition: "Produces a lilac flame.", topic: "ions", category: "Ion Testing" },
+            { term: "Flame Test: Calcium", definition: "Produces an orange-red flame.", topic: "ions", category: "Ion Testing" },
+            { term: "Flame Test: Copper", definition: "Produces a green flame.", topic: "ions", category: "Ion Testing" },
+            { term: "Precipitate", definition: "An insoluble solid that emerges from a liquid solution.", topic: "ions", category: "Ion Testing" },
+            { term: "Carbonate Test", definition: "Add dilute acid; the mixture fizzes (effervescence) as $CO_2$ is produced, which turns limewater cloudy.", topic: "ions", category: "Ion Testing" },
+            { term: "Sulfate Test", definition: "Add dilute hydrochloric acid followed by barium chloride solution; a white precipitate forms.", topic: "ions", category: "Ion Testing" },
+            { term: "Halide Test: Chloride", definition: "Add dilute nitric acid followed by silver nitrate solution; a white precipitate forms.", topic: "ions", category: "Ion Testing" },
+            { term: "Halide Test: Bromide", definition: "Add dilute nitric acid followed by silver nitrate solution; a cream precipitate forms.", topic: "ions", category: "Ion Testing" },
+            { term: "Halide Test: Iodide", definition: "Add dilute nitric acid followed by silver nitrate solution; a yellow precipitate forms.", topic: "ions", category: "Ion Testing" },
+            { term: "Flame Emission Spectroscopy", definition: "An instrumental method used to identify metal ions in solution and measure their concentration.", topic: "ions", category: "Ion Testing" }
+        ];
+
+        let currentCards = [...flashcards];
+        let currentIndex = 0;
+
+        function updateCard() {
+            const card = currentCards[currentIndex];
+            const inner = document.getElementById('card-inner');
+            
+            // Remove flip state when changing cards
+            inner.classList.remove('is-flipped');
+
+            setTimeout(() => {
+                document.getElementById('card-term').innerText = card.term;
+                document.getElementById('card-definition').innerHTML = card.definition;
+                document.getElementById('topic-label').innerText = card.category;
+                
+                // Update Progress
+                const total = currentCards.length;
+                const progress = ((currentIndex + 1) / total) * 100;
+                document.getElementById('card-counter').innerText = `Card ${currentIndex + 1} of ${total}`;
+                document.getElementById('progress-percent').innerText = `${Math.round(progress)}%`;
+                document.getElementById('progress-bar').style.width = `${progress}%`;
+            }, 150);
+        }
+
+        function nextCard() {
+            if (currentIndex < currentCards.length - 1) {
+                currentIndex++;
+            } else {
+                currentIndex = 0; // Loop back
+            }
+            updateCard();
+        }
+
+        function prevCard() {
+            if (currentIndex > 0) {
+                currentIndex--;
+            } else {
+                currentIndex = currentCards.length - 1;
+            }
+            updateCard();
+        }
+
+        function shuffleCards() {
+            for (let i = currentCards.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [currentCards[i], currentCards[j]] = [currentCards[j], currentCards[i]];
+            }
+            currentIndex = 0;
+            updateCard();
+        }
+
+        function filterCards(topic) {
+            // Update UI buttons
+            const buttons = document.querySelectorAll('.filter-btn');
+            buttons.forEach(btn => {
+                btn.classList.remove('bg-blue-600', 'text-white');
+                btn.classList.add('bg-white', 'text-slate-700', 'border-slate-200');
+            });
+            event.target.classList.add('bg-blue-600', 'text-white');
+            event.target.classList.remove('bg-white', 'text-slate-700', 'border-slate-200');
+
+            // Filter data
+            if (topic === 'all') {
+                currentCards = [...flashcards];
+            } else {
+                currentCards = flashcards.filter(c => c.topic === topic);
+            }
+            currentIndex = 0;
+            updateCard();
+        }
+
+        // Keyboard Controls
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space') {
+                e.preventDefault();
+                document.getElementById('card-inner').classList.toggle('is-flipped');
+            } else if (e.code === 'ArrowRight') {
+                nextCard();
+            } else if (e.code === 'ArrowLeft') {
+                prevCard();
+            }
+        });
+
+        // Initialize
+        window.onload = updateCard;
+    </script>
+</body>
+</html>
